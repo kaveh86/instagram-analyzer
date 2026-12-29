@@ -6,7 +6,7 @@ An AI agent that reads an Instagram account's stats, explains why some posts do 
 
 - [x] Phase 0: Plan and setup (requirements, user stories, project board, repo)
 - [x] Phase 1: Meta access (developer app, token, first API request)
-- [ ] Phase 2: Collector and SQLite database
+- [x] Phase 2: Collector and SQLite database
 - [ ] Phase 3: Basic analysis and tests
 - [ ] Phase 4: AI agent for explanations and tips
 - [ ] Phase 5: Command line tool and Streamlit web page
@@ -24,3 +24,6 @@ Python, Instagram Graph API, SQLite
 2. Install the libraries: `pip install -r requirements.txt`
 3. Copy `.env.example` to `.env` and fill in your own values.
 4. Test your token: `python scripts/check_token.py`
+5. Collect your posts and insights: `python scripts/collect.py`
+
+Note: the Instagram API returns a few posts fewer than the app's post count, and some posts have no insights.
