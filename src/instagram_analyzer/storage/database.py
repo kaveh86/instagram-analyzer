@@ -1,0 +1,56 @@
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+
+DB_PATH = Path("data") / "instagram.db"
+
+
+def connect():
+    DB_PATH.parent.mkdir(exist_ok=True)
+    return sqlite3.connect(DB_PATH)
+
+
+def create_tables(conn):
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS posts (
+            id TEXT PRIMARY KEY,
+            caption TEXT,
+            media_type TEXT,
+            media_product_type TEXT,
+            timestamp TEXT,
+            like_count INTEGER,
+            comments_count INTEGER,
+            permalink TEXT,
+            collected_at TEXT
+        )
+    """)
+    conn.commit()
+
+
+def save_posts(conn, posts):
+    now = datetime.now(timezone.utc).isoformat()
+    rows = []
+    for post in posts:
+        rows.append((
+            post["id"],
+            post.get("caption"),
+            post.get("media_type"),
+            post.get("media_product_type"),
+            post.get("timestamp"),
+            post.get("like_count"),
+            post.get("comments_count"),
+            post.get("permalink"),
+            now,
+        ))
+
+    conn.executemany("""
+        INSERT INTO posts (id, caption, media_type, media_product_type,
+                           timestamp, like_count, comments_count, permalink, collected_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+            caption = excluded.caption,
+            like_count = excluded.like_count,
+            comments_count = excluded.comments_count,
+            collected_at = excluded.collected_at
+    """, rows)
+    conn.commit()
