@@ -24,6 +24,17 @@ def create_tables(conn):
             collected_at TEXT
         )
     """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS post_insights (
+            post_id TEXT PRIMARY KEY REFERENCES posts(id),
+            reach INTEGER,
+            views INTEGER,
+            saved INTEGER,
+            shares INTEGER,
+            total_interactions INTEGER,
+            collected_at TEXT
+        )
+    """)
     conn.commit()
 
 
@@ -54,3 +65,26 @@ def save_posts(conn, posts):
             collected_at = excluded.collected_at
     """, rows)
     conn.commit()
+
+def save_insights(conn, post_id, insights):
+        now = datetime.now(timezone.utc).isoformat()
+        conn.execute("""
+        INSERT INTO post_insights (post_id, reach, views, saved, shares,
+                                   total_interactions, collected_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(post_id) DO UPDATE SET
+            reach = excluded.reach,
+            views = excluded.views,
+            saved = excluded.saved,
+            shares = excluded.shares,
+            total_interactions = excluded.total_interactions,
+            collected_at = excluded.collected_at
+        """, (
+        post_id,
+        insights.get("reach"),
+        insights.get("views"),
+        insights.get("saved"),
+        insights.get("shares"),
+        insights.get("total_interactions"),
+        now,
+))
