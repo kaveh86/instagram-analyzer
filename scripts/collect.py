@@ -1,4 +1,4 @@
-from instagram_analyzer.collector.insights import get_post_insights
+from instagram_analyzer.collector.insights import METRICS, REEL_METRICS, get_post_insights
 from instagram_analyzer.collector.media import get_all_media
 from instagram_analyzer.storage.database import (
     connect,
@@ -16,7 +16,11 @@ save_posts(conn, posts)
 print(f"Getting insights for {len(posts)} posts...")
 with_insights = 0
 for post in posts:
-    insights = get_post_insights(post["id"])
+    if post.get("media_product_type") == "REELS":
+        metrics = METRICS + REEL_METRICS
+    else:
+        metrics = METRICS
+    insights = get_post_insights(post["id"], metrics)
     if insights is not None:
         save_insights(conn, post["id"], insights)
         with_insights += 1

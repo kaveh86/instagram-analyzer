@@ -7,12 +7,18 @@ load_dotenv()
 
 API_URL = "https://graph.facebook.com/v27.0"
 METRICS = ["reach", "views", "saved", "shares", "total_interactions"]
+REEL_METRICS = [
+    "ig_reels_avg_watch_time",
+    "ig_reels_video_view_total_time",
+    "reels_skip_rate",
+    "reposts",
+]
 
 
-def get_post_insights(media_id):
+def get_post_insights(media_id, metrics=METRICS):
     token = os.getenv("INSTAGRAM_ACCESS_TOKEN")
     url = f"{API_URL}/{media_id}/insights"
-    params = {"metric": ",".join(METRICS), "access_token": token}
+    params = {"metric": ",".join(metrics), "access_token": token}
 
     response = requests.get(url, params=params)
     if response.status_code != 200:
