@@ -37,7 +37,8 @@ if __name__ == "__main__":
     top, rest = split_top(reels)
 
     print(f"Top {len(top)} Reels vs the other {len(rest)}")
-    for key in ["reach", "share_rate", "save_rate", "views_per_reach", "caption_length"]:
+    for key in ["reach", "share_rate", "save_rate", "views_per_reach", "caption_length",
+                "skip_rate", "avg_watch_time_ms"]:
         print(f"  {key}: top={median_of(top, key):,.4f}  rest={median_of(rest, key):,.4f}")
 
     print("Top Reels by weekday:", Counter(p["weekday"] for p in top).most_common())
