@@ -30,10 +30,16 @@ if __name__ == "__main__":
     from collections import Counter
 
     from instagram_analyzer.analysis.data import load_posts
-    from instagram_analyzer.analysis.metrics import add_rates
+    from instagram_analyzer.analysis.metrics import add_rates, find_suspicious
 
     posts = add_features(add_rates(load_posts()))
     reels = [p for p in posts if p["media_product_type"] == "REELS"]
+
+    bad = find_suspicious(reels)
+    bad_ids = {p["id"] for p in bad}
+    reels = [p for p in reels if p["id"] not in bad_ids]
+    print(f"Left out {len(bad)} Reels with suspicious data")
+
     top, rest = split_top(reels)
 
     print(f"Top {len(top)} Reels vs the other {len(rest)}")

@@ -53,3 +53,10 @@ if __name__ == "__main__":
              print(f"  {group}: count={s['count']}, mean={s['mean']:,.4f}, median={s['median']:,.4f}, min={s['min']:,.4f}, max={s['max']:,.4f}")
 
 
+def find_suspicious(posts, max_views_per_reach=10):
+    return [
+        p for p in posts
+        if p.get("views_per_reach") is not None
+        and p["views_per_reach"] > max_views_per_reach
+    ]
+
